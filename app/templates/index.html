@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Medical Image Analysis</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="max-w-4xl mx-auto py-10">
+    <h1 class="text-3xl font-bold mb-6">Medical Image Analysis</h1>
+    <form id="upload-form" class="bg-white p-6 rounded shadow" enctype="multipart/form-data">
+      <div class="mb-4">
+        <label class="block text-gray-700">Upload Image or DICOM</label>
+        <input name="file" type="file" class="mt-2" required />
+      </div>
+      <div class="mb-4">
+        <label class="block text-gray-700">Modality</label>
+        <input name="modality" type="text" class="mt-2 border rounded px-3 py-2 w-full" placeholder="X-ray, CT, MRI" />
+      </div>
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Analyze</button>
+    </form>
+
+    <div id="result" class="mt-8"></div>
+  </div>
+
+<script>
+const form = document.getElementById('upload-form');
+const resultDiv = document.getElementById('result');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = new FormData(form);
+  const resp = await fetch('/api/inference/analyze', { method: 'POST', body: data });
+  const json = await resp.json();
+  resultDiv.innerHTML = `<div class="bg-white p-6 rounded shadow">
+    <h2 class="text-xl font-semibold mb-2">Result</h2>
+    <p><strong>Filename:</strong> ${json.filename}</p>
+    <p><strong>Modality:</strong> ${json.modality || '-'}</p>
+    <p><strong>Anomaly score:</strong> ${json.anomaly_score?.toFixed?.(3) ?? json.anomaly_score}</p>
+    <pre class="bg-gray-100 p-3 mt-3 rounded">${JSON.stringify(json.result, null, 2)}</pre>
+    ${json.heatmap_path ? `<img src="${json.heatmap_path}" class="mt-4 border"/>` : ''}
+  </div>`;
+});
+</script>
+</body>
+</html>
