@@ -1,0 +1,13 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite
+.env
+.git
+.gitignore
+storage/uploads
+storage/results
+node_modules
+.DS_Store
